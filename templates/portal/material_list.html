@@ -1,0 +1,60 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Materials{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="heading">
+      <h1>{% if show_archived %}Archived materials{% else %}Materials{% endif %}</h1>
+      <a class="button" href="{% url 'material_create' %}">Add a material</a>
+    </div>
+    {% if show_archived %}
+      <p><a href="{% url 'material_list' %}">Show active materials</a></p>
+    {% else %}
+      <p><a href="{% url 'material_list' %}?show=archived">Show archived materials</a></p>
+    {% endif %}
+
+    {% if materials %}
+      {% include "portal/_sample_notice.html" with text="Materials marked “Sample” use made-up details for this demo. They are not real specifications." %}
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Item code</th>
+            <th scope="col">Material</th>
+            <th scope="col">Type and details</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for material in materials %}
+            <tr>
+              <td data-label="Item code"><strong>{{ material.item_code }}</strong></td>
+              <td data-label="Material"><div>{{ material.name }}{% if material.is_illustrative %} <span class="badge">Sample</span>{% endif %}</div></td>
+              <td data-label="Details"><div>{{ material.get_material_type_display }}{% if material.details %}<div class="help">{{ material.details }}</div>{% endif %}</div></td>
+              <td data-label="Unit">{{ material.get_unit_display }}</td>
+              <td data-label="Actions">
+                {% if show_archived %}
+                  <form method="post" action="{% url 'material_restore' material.pk %}">
+                    {% csrf_token %}
+                    <button class="button secondary small-button" type="submit">Restore</button>
+                  </form>
+                {% else %}
+                  <div class="row-actions">
+                    <a href="{% url 'material_edit' material.pk %}">Edit</a>
+                    <form method="post" action="{% url 'material_archive' material.pk %}">
+                      {% csrf_token %}
+                      <button class="text-button" type="submit">Archive</button>
+                    </form>
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>{% if show_archived %}No archived materials.{% else %}No active materials yet. Choose “Add a material”, or load the sample BOMs described in the README.{% endif %}</p>
+    {% endif %}
+  </section>
+{% endblock %}

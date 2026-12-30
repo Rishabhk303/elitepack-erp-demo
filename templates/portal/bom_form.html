@@ -1,0 +1,51 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Edit BOM for {{ product.display_name }}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="tag">Bill of materials</div>
+    <h1>{{ product.display_name }}</h1>
+    <p>Item code: <strong>{{ product.item_code }}</strong></p>
+
+    {% if has_materials %}
+      <p>Add each material and the quantity needed to make <strong>one unit</strong> of this product. The unit is in brackets after each item code. “Used at step” is when the material goes into the bag.</p>
+      {% if bom_form.instance.is_illustrative %}{% include "portal/_sample_notice.html" with text="Quantities here are demo assumptions. Change them freely." %}{% endif %}
+
+      {% if formset.is_bound and not formset.is_valid %}
+        <div class="message error" role="alert">
+          The BOM was not saved.
+          {% for error in formset.non_form_errors %}{{ error }}{% empty %}Please fix the boxes marked in red.{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {{ formset.management_form }}
+        <div id="bom-lines">
+          {% for form in formset %}{% include "portal/_bom_line.html" %}{% endfor %}
+        </div>
+        <button class="button secondary" type="button" id="add-line">Add another material</button>
+        <label class="check">{{ bom_form.is_illustrative }} <span>These are illustrative sample quantities, not a real production recipe.</span></label>
+        <div class="actions">
+          <button class="button" type="submit">Save BOM</button>
+          <a class="button secondary" href="{% url 'bom_detail' product.pk %}">Cancel</a>
+        </div>
+      </form>
+
+      <template id="blank-line">{% include "portal/_bom_line.html" with form=formset.empty_form %}</template>
+      <script>
+        document.getElementById("add-line").addEventListener("click", () => {
+          const total = document.getElementById("id_lines-TOTAL_FORMS");
+          const lines = document.getElementById("bom-lines");
+          const html = document.getElementById("blank-line").innerHTML;
+          lines.insertAdjacentHTML("beforeend", html.replaceAll("__prefix__", total.value));
+          total.value = Number(total.value) + 1;
+          lines.lastElementChild.querySelector("select").focus();
+        });
+      </script>
+    {% else %}
+      <p>There are no materials to choose from yet. <a href="{% url 'material_create' %}">Add a material</a> first, then come back to this BOM.</p>
+    {% endif %}
+  </section>
+{% endblock %}

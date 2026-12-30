@@ -1,0 +1,45 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Bills of materials{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Bills of materials</h1>
+    <p>A bill of materials (BOM) lists what is needed to make one unit of a product. Archived products are not shown here.</p>
+    {% include "portal/_sample_notice.html" with text="BOMs marked “Sample” use made-up quantities for this demo. They are not real production recipes." %}
+
+    {% if products %}
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Item code</th>
+            <th scope="col">Materials</th>
+            <th scope="col">BOM</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+            <tr>
+              <td data-label="Product"><strong>{{ product.display_name }}</strong></td>
+              <td data-label="Item code">{{ product.item_code }}</td>
+              <td data-label="Materials">{% if product.bom %}<div>{{ product.material_count }}{% if product.bom.is_illustrative %} <span class="badge">Sample</span>{% endif %}</div>{% else %}No BOM yet{% endif %}</td>
+              <td data-label="BOM">
+                {% if product.bom %}
+                  <div class="row-actions">
+                    <a href="{% url 'bom_detail' product.pk %}">View</a>
+                    <a href="{% url 'bom_edit' product.pk %}">Edit</a>
+                  </div>
+                {% else %}
+                  <a href="{% url 'bom_edit' product.pk %}">Create BOM</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>A BOM belongs to a product, so <a href="{% url 'product_create' %}">add a product</a> first.</p>
+    {% endif %}
+  </section>
+{% endblock %}

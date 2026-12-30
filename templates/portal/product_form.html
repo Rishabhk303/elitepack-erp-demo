@@ -1,0 +1,30 @@
+{% extends "portal/base.html" %}
+
+{% block title %}{% if editing %}Edit product{% else %}Add product{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>{% if editing %}Edit product{% else %}Add a product{% endif %}</h1>
+    <p>Each size should have its own item code. The price is a dummy per-unit price in INR for this demo.</p>
+
+    {% if form.errors %}
+      <div class="message error" role="alert">The product was not saved. Please fix the boxes marked in red.</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="fields">
+        {% include "portal/_field.html" with field=form.item_code %}
+        {% include "portal/_field.html" with field=form.size %}
+        {% include "portal/_field.html" with field=form.name wide=True %}
+        {% include "portal/_field.html" with field=form.unit %}
+        {% include "portal/_field.html" with field=form.unit_price %}
+      </div>
+      <div class="actions">
+        <button class="button" type="submit">{% if editing %}Save changes{% else %}Add product{% endif %}</button>
+        <a class="button secondary" href="{% url 'product_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

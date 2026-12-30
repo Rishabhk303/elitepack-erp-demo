@@ -1,0 +1,53 @@
+{% extends "portal/base.html" %}
+
+{% block title %}{% if editing %}Edit material{% else %}New material{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>{% if editing %}Edit material{% else %}New material{% endif %}</h1>
+    <p>A material is something used to make a product, such as paper, ink, glue or handles.</p>
+
+    {% if form.errors %}
+      <div class="message error" role="alert">The material was not saved. Please fix the boxes marked in red.</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="fields">
+        {% include "portal/_field.html" with field=form.item_code %}
+        {% include "portal/_field.html" with field=form.unit %}
+        {% include "portal/_field.html" with field=form.name wide=True %}
+        {% include "portal/_field.html" with field=form.material_type wide=True %}
+      </div>
+
+      {% for type, fields in form.details_by_type %}
+        <div data-details="{{ type }}">
+          <h2>{{ type|capfirst }} details</h2>
+          <div class="fields">
+            {% for field in fields %}{% include "portal/_field.html" %}{% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+
+      <label class="check">{{ form.is_illustrative }} <span>This is illustrative sample data, not a real specification.</span></label>
+
+      <div class="actions">
+        <button class="button" type="submit">Save material</button>
+        <a class="button secondary" href="{% url 'material_list' %}">Cancel</a>
+      </div>
+    </form>
+
+    <script>
+      // Show only the details that match the chosen material type.
+      const type = document.getElementById("id_material_type");
+      const showDetails = () => {
+        for (const group of document.querySelectorAll("[data-details]")) {
+          group.hidden = group.dataset.details !== type.value;
+        }
+      };
+      type.addEventListener("change", showDetails);
+      showDetails();
+    </script>
+  </section>
+{% endblock %}

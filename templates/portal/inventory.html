@@ -1,0 +1,32 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Inventory{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Inventory</h1>
+    <p>Balances are added up from the stock history. Choose an item to see its history.</p>
+    <div class="actions">
+      <a class="button" href="{% url 'receipt_create' %}">Receive material</a>
+      <a class="button secondary" href="{% url 'production_create' %}">Record production</a>
+      <a class="button secondary" href="{% url 'movement_create' %}">Record a stock change</a>
+      <a class="button secondary" href="{% url 'receipt_list' %}">Receipts</a>
+      <a class="button secondary" href="{% url 'vendor_list' %}">Vendors</a>
+    </div>
+    {% include "portal/_sample_notice.html" with text="Balances include made-up demo stock. Movements marked “Sample” are not real factory quantities." %}
+
+    <h2>Raw materials</h2>
+    {% include "portal/_balances.html" with rows=raw empty="No materials yet." %}
+
+    <h2>Work in progress (WIP)</h2>
+    <p>Half-finished bags. These are not ready to sell.</p>
+    {% include "portal/_balances.html" with rows=wip empty="No half-finished bags in stock." %}
+
+    <h2>Finished goods</h2>
+    {% include "portal/_balances.html" with rows=finished empty="No products yet." %}
+
+    <h2>Recent movements</h2>
+    {% include "portal/_movements.html" %}
+    <div class="actions"><a class="button secondary" href="{% url 'movement_list' %}">All movements</a></div>
+  </section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Stock of {{ stock_item.name }}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="tag">{{ stock_item.category_label }}</div>
+    <h1>{{ stock_item.name }}</h1>
+    <p>Item code: <strong>{{ stock_item.item.item_code }}</strong>{% if not stock_item.item.is_active %} &nbsp; · &nbsp; <strong>Archived</strong> (history is kept){% endif %}</p>
+    {% if stock_item.stage %}<p>Stage: <strong>{{ stock_item.stage_label }}</strong></p>{% endif %}
+    {% if stock_item.handle %}<p>Handle type: <strong>{{ stock_item.handle }}</strong></p>{% endif %}
+    <div class="balance">{{ balance }} {{ stock_item.item.get_unit_display }} on hand</div>
+    <div class="actions">
+      <a class="button" href="{% url 'movement_create' %}?item={{ stock_item.key }}">Record a stock change</a>
+      <a class="button secondary" href="{% url 'inventory' %}">All inventory</a>
+    </div>
+
+    <h2>Stock history</h2>
+    {% include "portal/_sample_notice.html" with text="Movements marked “Sample” are made-up demo quantities." %}
+    {% include "portal/_movements.html" %}
+  </section>
+{% endblock %}

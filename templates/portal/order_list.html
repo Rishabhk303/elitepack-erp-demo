@@ -1,0 +1,40 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Orders{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="heading">
+      <h1>Orders</h1>
+      <a class="button" href="{% url 'order_create' %}">Enter a new order</a>
+    </div>
+
+    {% if orders %}
+      <p>Most recently entered orders are at the top.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Customer</th>
+            <th scope="col">Product</th>
+            <th scope="col">Quantity</th>
+            <th scope="col">Due date</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td data-label="Customer"><strong>{{ order.customer_name }}</strong></td>
+              <td data-label="Product">{{ order.product_name }}</td>
+              <td data-label="Quantity">{{ order.quantity_display }}</td>
+              <td data-label="Due date">{{ order.due_date|date:"j M Y" }}</td>
+              <td data-label="Status"><span class="status {{ order.status }}">{{ order.get_status_display }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No orders yet. Choose “Enter a new order” to add the first one.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "portal/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>{{ title }}</h1>
+    <p>{{ intro }}</p>
+
+    {% if form.errors %}
+      <div class="message error" role="alert">
+        This was not saved.
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% empty %}Please fix the boxes marked in red.{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="fields">
+        {% for field in main_fields %}{% include "portal/_field.html" %}{% endfor %}
+      </div>
+
+      {% if roll_fields %}
+        <h2>Paper rolls</h2>
+        <p>For paper only. Weight in kg = width (m) × length (m) × GSM ÷ 1,000 × number of rolls. The GSM comes from the material.</p>
+        <div class="fields">
+          {% for field in roll_fields %}{% include "portal/_field.html" %}{% endfor %}
+        </div>
+      {% endif %}
+
+      <label class="check">{{ form.is_illustrative }} <span>This is illustrative sample data, not a real record.</span></label>
+
+      <div class="actions">
+        <button class="button" type="submit">{{ button }}</button>
+        <a class="button secondary" href="{% url cancel %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

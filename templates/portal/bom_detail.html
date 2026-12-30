@@ -1,0 +1,44 @@
+{% extends "portal/base.html" %}
+
+{% block title %}BOM for {{ product.display_name }}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="tag">Bill of materials</div>
+    <div class="heading">
+      <h1>{{ product.display_name }}</h1>
+      <a class="button" href="{% url 'bom_edit' product.pk %}">{% if lines %}Edit BOM{% else %}Create BOM{% endif %}</a>
+    </div>
+    <p>Item code: <strong>{{ product.item_code }}</strong> &nbsp; · &nbsp; Unit of measure: <strong>{{ product.get_unit_display }}</strong>{% if not product.is_active %} &nbsp; · &nbsp; <strong>Archived product</strong>{% endif %}</p>
+
+    {% if lines %}
+      {% if product.bom.is_illustrative %}{% include "portal/_sample_notice.html" with text="These quantities are made-up demo assumptions, not a real production recipe. Choose “Edit BOM” to change them." %}{% endif %}
+      <p>Materials needed to make <strong>one unit</strong> of this product:</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Material</th>
+            <th scope="col">Item code</th>
+            <th scope="col">Quantity per product</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Used at step</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in lines %}
+            <tr>
+              <td data-label="Material"><div><strong>{{ line.material.name }}</strong>{% if not line.material.is_active %} <span class="badge">Archived</span>{% endif %}{% if line.material.details %}<div class="help">{{ line.material.details }}</div>{% endif %}</div></td>
+              <td data-label="Item code">{{ line.material.item_code }}</td>
+              <td data-label="Quantity per product">{{ line.quantity_display }}</td>
+              <td data-label="Unit">{{ line.material.get_unit_display }}</td>
+              <td data-label="Used at step">{{ line.get_production_step_display|default:"Not set" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>This product has no BOM yet.</p>
+    {% endif %}
+    <div class="actions"><a class="button secondary" href="{% url 'bom_list' %}">All BOMs</a></div>
+  </section>
+{% endblock %}

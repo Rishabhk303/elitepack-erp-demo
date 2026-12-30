@@ -1,0 +1,68 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="heading">
+      <h1>{% if show_archived %}Archived products{% else %}Products{% endif %}</h1>
+      <a class="button" href="{% url 'product_create' %}">Add a product</a>
+    </div>
+    <p>Each size is a separate product code. Prices are illustrative demo prices in INR per piece, not customer quotes.</p>
+    {% if show_archived %}
+      <p><a href="{% url 'product_list' %}">Show active products</a></p>
+    {% else %}
+      <p><a href="{% url 'product_list' %}?show=archived">Show archived products</a></p>
+    {% endif %}
+
+    {% if products %}
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Item code</th>
+            <th scope="col">Product</th>
+            <th scope="col">Unit price</th>
+            <th scope="col">BOM</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+            <tr>
+              <td data-label="Item code"><strong>{{ product.item_code }}</strong></td>
+              <td data-label="Product">{{ product.display_name }}<br><span class="help">{{ product.get_unit_display }}</span></td>
+              <td data-label="Unit price">₹{{ product.unit_price|floatformat:2 }} / {{ product.get_unit_display|lower }}</td>
+              <td data-label="BOM">
+                {% if product.bom %}
+                  <a href="{% url 'bom_detail' product.pk %}">View BOM</a>
+                {% elif not show_archived %}
+                  <a href="{% url 'bom_edit' product.pk %}">Create BOM</a>
+                {% else %}
+                  Not set
+                {% endif %}
+              </td>
+              <td data-label="Actions">
+                {% if show_archived %}
+                  <form method="post" action="{% url 'product_restore' product.pk %}">
+                    {% csrf_token %}
+                    <button class="button secondary small-button" type="submit">Restore</button>
+                  </form>
+                {% else %}
+                  <div class="row-actions">
+                    <a href="{% url 'product_edit' product.pk %}">Edit</a>
+                    <form method="post" action="{% url 'product_archive' product.pk %}">
+                      {% csrf_token %}
+                      <button class="text-button" type="submit">Archive</button>
+                    </form>
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>{% if show_archived %}No archived products.{% else %}No active products yet. Add one or load the demo catalog.{% endif %}</p>
+    {% endif %}
+  </section>
+{% endblock %}

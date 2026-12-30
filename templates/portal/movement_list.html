@@ -1,0 +1,18 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Stock movements{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Stock movements</h1>
+    <p>Every change to stock, with the latest date first. <a href="{% url 'inventory' %}">Back to inventory</a></p>
+    {% include "portal/_sample_notice.html" with text="Movements marked “Sample” are made-up demo quantities." %}
+    {% include "portal/_movements.html" %}
+    {% if page.has_other_pages %}
+      <div class="actions">
+        {% if page.has_previous %}<a class="button secondary" href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}
+        {% if page.has_next %}<a class="button secondary" href="?page={{ page.next_page_number }}">Older</a>{% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

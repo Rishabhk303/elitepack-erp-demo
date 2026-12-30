@@ -1,0 +1,26 @@
+{% if movements %}
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Stock item</th>
+        <th scope="col">What happened</th>
+        <th scope="col">Change</th>
+        <th scope="col">Unit</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in movements %}
+        <tr>
+          <td data-label="Date">{{ row.movement.date|date:"j M Y" }}</td>
+          <td data-label="Stock item"><div><a href="{% url 'stock_item' row.stock_item.key %}">{{ row.stock_item.name }}</a><div class="help">{{ row.stock_item.category_label }}{% if row.stock_item.stage %}: {{ row.stock_item.stage_label }}{% endif %}</div></div></td>
+          <td data-label="What happened"><div>{{ row.movement.get_kind_display }}{% if row.movement.is_illustrative %} <span class="badge">Sample</span>{% endif %}{% if row.movement.reason %}<div class="help">{{ row.movement.reason }}</div>{% endif %}</div></td>
+          <td data-label="Change"><span class="number {% if row.movement.quantity > 0 %}in{% else %}out{% endif %}">{{ row.movement.quantity_display }}</span></td>
+          <td data-label="Unit">{{ row.stock_item.item.get_unit_display }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No stock movements yet.</p>
+{% endif %}

@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Order Portal{% endblock %} | Elite Pack</title>
+    <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
+  </head>
+  <body>
+    <header>
+      <div><strong>ELITE PACK</strong> &nbsp; · &nbsp; Internal order portal</div>
+      <nav aria-label="Main">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'order_list' %}">Orders</a>
+        <a href="{% url 'order_create' %}">New order</a>
+        <a href="{% url 'product_list' %}">Products</a>
+        <a href="{% url 'material_list' %}">Materials</a>
+        <a href="{% url 'bom_list' %}">BOMs</a>
+        <a href="{% url 'inventory' %}">Inventory</a>
+      </nav>
+    </header>
+    <main>
+      {% for message in messages %}
+        <div class="message" role="status">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

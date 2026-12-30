@@ -1,0 +1,6 @@
+<div class="bom-line">
+  {% include "portal/_field.html" with field=form.material %}
+  {% include "portal/_field.html" with field=form.quantity %}
+  {% include "portal/_field.html" with field=form.production_step %}
+  <label class="remove">{{ form.DELETE }} Remove this material</label>
+</div>

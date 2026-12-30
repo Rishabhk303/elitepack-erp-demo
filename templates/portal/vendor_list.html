@@ -1,0 +1,58 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Vendors{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="heading">
+      <h1>{% if show_archived %}Archived vendors{% else %}Vendors{% endif %}</h1>
+      <a class="button" href="{% url 'vendor_create' %}">Add a vendor</a>
+    </div>
+    {% if show_archived %}
+      <p><a href="{% url 'vendor_list' %}">Show active vendors</a></p>
+    {% else %}
+      <p><a href="{% url 'vendor_list' %}?show=archived">Show archived vendors</a></p>
+    {% endif %}
+    {% include "portal/_sample_notice.html" with text="Vendors marked “Sample” are invented for this demo. They are not real companies." %}
+
+    {% if vendors %}
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Vendor</th>
+            <th scope="col">Supplies</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vendor in vendors %}
+            <tr>
+              <td data-label="Vendor"><div><strong>{{ vendor.name }}</strong>{% if vendor.is_illustrative %} <span class="badge">Sample</span>{% endif %}</div></td>
+              <td data-label="Supplies">{{ vendor.supplies|default:"Not set" }}</td>
+              <td data-label="Contact">{{ vendor.contact|default:"Not set" }}</td>
+              <td data-label="Actions">
+                {% if show_archived %}
+                  <form method="post" action="{% url 'vendor_restore' vendor.pk %}">
+                    {% csrf_token %}
+                    <button class="button secondary small-button" type="submit">Restore</button>
+                  </form>
+                {% else %}
+                  <div class="row-actions">
+                    <a href="{% url 'vendor_edit' vendor.pk %}">Edit</a>
+                    <form method="post" action="{% url 'vendor_archive' vendor.pk %}">
+                      {% csrf_token %}
+                      <button class="text-button" type="submit">Archive</button>
+                    </form>
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>{% if show_archived %}No archived vendors.{% else %}No vendors yet. Choose “Add a vendor” to add the first one.{% endif %}</p>
+    {% endif %}
+  </section>
+{% endblock %}

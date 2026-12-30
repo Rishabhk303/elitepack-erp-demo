@@ -1,0 +1,24 @@
+{% if rows %}
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Item code</th>
+        <th scope="col">Item</th>
+        <th scope="col">On hand</th>
+        <th scope="col">Unit</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td data-label="Item code"><strong>{{ row.stock_item.item.item_code }}</strong></td>
+          <td data-label="Item"><div><a href="{% url 'stock_item' row.stock_item.key %}">{{ row.stock_item.name }}</a>{% if not row.stock_item.item.is_active %} <span class="badge">Archived</span>{% endif %}{% if row.stock_item.stage %}<div class="help">{{ row.stock_item.stage_label }}</div>{% endif %}{% if row.stock_item.handle %}<div class="help">Handle type: {{ row.stock_item.handle }}</div>{% endif %}</div></td>
+          <td data-label="On hand"><span class="number">{{ row.balance }}</span></td>
+          <td data-label="Unit">{{ row.stock_item.item.get_unit_display }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>{{ empty }}</p>
+{% endif %}

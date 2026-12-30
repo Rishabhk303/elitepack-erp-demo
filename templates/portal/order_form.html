@@ -1,0 +1,47 @@
+{% extends "portal/base.html" %}
+
+{% block title %}New order{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>New order</h1>
+    <p>Enter one product per order. Fill in every box unless it is marked optional.</p>
+
+    {% if form.errors %}
+      <div class="message error" role="alert">The order was not saved. Please fix the boxes marked in red.</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <h2>Customer</h2>
+      <div class="fields">
+        {% include "portal/_field.html" with field=form.customer_name %}
+        {% include "portal/_field.html" with field=form.customer_reference %}
+        {% include "portal/_field.html" with field=form.date_received %}
+        {% include "portal/_field.html" with field=form.due_date %}
+      </div>
+
+      <h2>Product</h2>
+      <div class="fields">
+        {% include "portal/_field.html" with field=form.product_name wide=True %}
+        {% include "portal/_field.html" with field=form.quantity %}
+        {% include "portal/_field.html" with field=form.unit %}
+        {% include "portal/_field.html" with field=form.specifications wide=True %}
+        {% include "portal/_field.html" with field=form.artwork_reference wide=True %}
+      </div>
+
+      <h2>Notes and status</h2>
+      <div class="fields">
+        {% include "portal/_field.html" with field=form.notes wide=True %}
+        {% include "portal/_field.html" with field=form.status wide=True %}
+      </div>
+
+      <div class="actions">
+        <button class="button" type="submit">Save order</button>
+        <a class="button secondary" href="{% url 'order_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

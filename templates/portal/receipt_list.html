@@ -1,0 +1,43 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Receipts{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="heading">
+      <h1>Receipts</h1>
+      <a class="button" href="{% url 'receipt_create' %}">Receive material</a>
+    </div>
+    <p>Deliveries from vendors. <a href="{% url 'inventory' %}">Back to inventory</a></p>
+    {% include "portal/_sample_notice.html" with text="Receipts marked “Sample” use made-up vendors, prices and quantities. They are not market prices or supplier quotes." %}
+
+    {% if receipts %}
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Vendor</th>
+            <th scope="col">Material</th>
+            <th scope="col">Quantity</th>
+            <th scope="col">Unit price</th>
+            <th scope="col">Total cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for receipt in receipts %}
+            <tr>
+              <td data-label="Date">{{ receipt.receipt_date|date:"j M Y" }}</td>
+              <td data-label="Vendor"><div>{{ receipt.vendor.name }}<div class="help">Ref. {{ receipt.reference }}</div>{% if receipt.is_illustrative %}<span class="badge">Sample</span>{% endif %}</div></td>
+              <td data-label="Material"><div>{{ receipt.material.name }}{% if receipt.roll_summary %}<div class="help">{{ receipt.roll_summary }}</div>{% endif %}</div></td>
+              <td data-label="Quantity"><span class="number">{{ receipt.quantity_display }} {{ receipt.material.unit }}</span></td>
+              <td data-label="Unit price"><span>₹{{ receipt.unit_price_display }} per {{ receipt.material.unit }}</span></td>
+              <td data-label="Total cost"><span class="number">₹{{ receipt.total_cost_display }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No receipts yet. Choose “Receive material” to add the first one.</p>
+    {% endif %}
+  </section>
+{% endblock %}
