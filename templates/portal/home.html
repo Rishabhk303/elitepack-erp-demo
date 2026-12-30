@@ -23,6 +23,11 @@
       <a class="button secondary" href="{% url 'receipt_list' %}">Receipts</a>
       <a class="button secondary" href="{% url 'vendor_list' %}">Vendors</a>
     </div>
-    <div class="next"><strong>Not included yet:</strong> material planning (MRP) and dispatch.</div>
+    <h2>Material planning (MRP)</h2>
+    <p>See which raw materials the confirmed orders need, and what is short.</p>
+    <div class="actions">
+      <a class="button secondary" href="{% url 'mrp' %}">Plan materials</a>
+    </div>
+    <div class="next"><strong>Not included yet:</strong> purchase orders and dispatch.</div>
   </section>
 {% endblock %}

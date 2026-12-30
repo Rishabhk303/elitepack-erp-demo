@@ -15,6 +15,7 @@ from portal.inventory_views import (
     vendor_list,
     vendor_restore,
 )
+from portal.mrp_views import mrp_plan
 from portal.views import (
     bom_detail,
     bom_edit,
@@ -26,6 +27,7 @@ from portal.views import (
     material_list,
     material_restore,
     order_create,
+    order_edit,
     order_list,
     product_archive,
     product_create,
@@ -39,6 +41,8 @@ urlpatterns = [
     path("", home, name="home"),
     path("orders/", order_list, name="order_list"),
     path("orders/new/", order_create, name="order_create"),
+    path("orders/<int:order_id>/edit/", order_edit, name="order_edit"),
+    path("mrp/", mrp_plan, name="mrp"),
     path("products/", product_list, name="product_list"),
     path("products/new/", product_create, name="product_create"),
     path("products/<int:product_id>/edit/", product_edit, name="product_edit"),

@@ -1,0 +1,195 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Material planning (MRP){% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Material planning (MRP)</h1>
+    <p>Work out which raw materials confirmed orders need, and what is short. Plans are calculated fresh each time. They are not saved, and they do not change stock or create purchase orders.</p>
+    {% include "portal/_sample_notice.html" with text="Plans use made-up demo BOMs and stock, so the results are not real factory requirements or purchase advice." %}
+
+    <form method="get">
+      <input type="hidden" name="plan" value="1">
+
+      <h2>1. Choose orders</h2>
+      {% if plannable %}
+        <p>Orders with the earliest due date get stock first.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Plan</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Product variant</th>
+              <th scope="col">Quantity</th>
+              <th scope="col">Due date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in plannable %}
+              <tr>
+                <td data-label="Plan"><input class="tick" type="checkbox" name="order" value="{{ row.order.pk }}" aria-label="Plan order {{ row.order.pk }} for {{ row.order.customer_name }}"{% if row.selected %} checked{% endif %}></td>
+                <td data-label="Customer"><div><strong>{{ row.order.customer_name }}</strong><div class="help">Order {{ row.order.pk }}{% if row.order.customer_reference %}, ref. {{ row.order.customer_reference }}{% endif %}</div></div></td>
+                <td data-label="Product variant"><div>{{ row.order.product.display_name }}<div class="help">{{ row.order.product.item_code }}</div></div></td>
+                <td data-label="Quantity">{{ row.order.quantity_display }}</td>
+                <td data-label="Due date">{{ row.order.due_date|date:"j M Y" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No confirmed orders can be planned yet. An order needs the status Confirmed, a linked product variant with a BOM, and the same unit as that product.</p>
+      {% endif %}
+      {% if draft_count %}
+        <p>{{ draft_count }} draft order{{ draft_count|pluralize }} not shown. To plan a draft, edit it from <a href="{% url 'order_list' %}">Orders</a> and set its status to Confirmed.</p>
+      {% endif %}
+
+      {% if unplannable %}
+        <h2>Confirmed orders that cannot be planned</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Customer</th>
+              <th scope="col">Product</th>
+              <th scope="col">Quantity</th>
+              <th scope="col">Reason</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in unplannable %}
+              <tr>
+                <td data-label="Customer"><div><strong>{{ row.order.customer_name }}</strong><div class="help">Order {{ row.order.pk }}</div></div></td>
+                <td data-label="Product">{{ row.order.product_name }}</td>
+                <td data-label="Quantity">{{ row.order.quantity_display }}</td>
+                <td data-label="Reason"><div>{% for reason in row.reasons %}<div>{{ reason }}</div>{% endfor %}</div></td>
+                <td data-label="Action"><a href="{% url 'order_edit' row.order.pk %}">Edit order</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+
+      <h2>2. Work in progress already available</h2>
+      {% if wip %}
+        <p>Ticked items reduce demand: they need only the materials for their remaining steps. Untick an item to plan as if it were not there.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Include</th>
+              <th scope="col">Product variant</th>
+              <th scope="col">Stage</th>
+              <th scope="col">On hand</th>
+              {% if calculated %}<th scope="col">Used in plan</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in wip %}
+              <tr>
+                <td data-label="Include">{% if row.item.problem %}<span class="badge">Information only</span>{% else %}<input class="tick" type="checkbox" name="wip" value="{{ row.item.key }}" aria-label="Include {{ row.item.stock_item.label }}"{% if row.item.included %} checked{% endif %}>{% endif %}</td>
+                <td data-label="Product variant"><div>{{ row.item.stock_item.name }}<div class="help">{{ row.item.stock_item.item.item_code }}</div></div></td>
+                <td data-label="Stage"><div>{{ row.item.stock_item.stage_label }}{% if row.item.problem %}<div class="help">Not subtracted. {{ row.item.problem }}</div>{% endif %}</div></td>
+                <td data-label="On hand"><span class="number">{{ row.balance }} {{ row.item.stock_item.item.unit }}</span></td>
+                {% if calculated %}<td data-label="Used in plan"><span class="number">{{ row.used }} {{ row.item.stock_item.item.unit }}</span></td>{% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>There are no half-finished bags in stock.</p>
+      {% endif %}
+
+      <div class="actions">
+        <button class="button" type="submit"{% if not plannable %} disabled{% endif %}>{% if calculated %}Calculate again{% else %}Calculate plan{% endif %}</button>
+        {% if calculated %}<a class="button secondary" href="{% url 'mrp' %}">Start over</a>{% endif %}
+      </div>
+    </form>
+
+    {% if calculated and not order_plans %}
+      <h2>Results</h2>
+      <p>No orders were chosen. Tick at least one order, then calculate again.</p>
+    {% elif calculated %}
+      <h2>3. Materials needed</h2>
+      {% if shortage_count %}
+        <div class="message error" role="status">{{ shortage_count }} material{{ shortage_count|pluralize:" is,s are" }} short for the chosen orders.</div>
+      {% else %}
+        <div class="message" role="status">There is enough raw material for the chosen orders.</div>
+      {% endif %}
+      <p><strong>Gross demand</strong> is for the full order quantities. <strong>Net demand</strong> is what is left after finished goods and included WIP. Shortage is net demand minus available stock.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Material</th>
+            <th scope="col">Gross demand</th>
+            <th scope="col">Net demand</th>
+            <th scope="col">Available</th>
+            <th scope="col">Shortage</th>
+            <th scope="col">Suggested purchase</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in materials %}
+            <tr>
+              <td data-label="Material"><div><strong>{{ row.material.name }}</strong>{% if not row.material.is_active %} <span class="badge">Archived</span>{% endif %}<div class="help">{{ row.material.item_code }}</div></div></td>
+              <td data-label="Gross demand"><span class="number">{{ row.gross }} {{ row.material.unit }}</span></td>
+              <td data-label="Net demand"><span class="number">{{ row.net }} {{ row.material.unit }}</span></td>
+              <td data-label="Available"><span class="number">{{ row.available }} {{ row.material.unit }}</span></td>
+              <td data-label="Shortage"><span class="number{% if row.is_short %} out{% endif %}">{{ row.shortage }} {{ row.material.unit }}</span></td>
+              <td data-label="Suggested purchase"><span class="number">{% if row.is_short %}{{ row.purchase }} {{ row.material.unit }}{% else %}None{% endif %}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="help">A suggested purchase covers the shortage only. It does not allow for waste, minimum order sizes or full rolls, and nothing has been ordered.</p>
+
+      <h2>4. How each order is covered</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Ordered</th>
+            <th scope="col">Finished goods</th>
+            <th scope="col">WIP to finish</th>
+            <th scope="col">New to make</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in order_plans %}
+            <tr>
+              <td data-label="Order"><div><strong>{{ row.order.customer_name }}</strong><div class="help">Order {{ row.order.pk }}, {{ row.order.product.display_name }}</div></div></td>
+              <td data-label="Ordered"><span class="number">{{ row.order.quantity_display }}</span></td>
+              <td data-label="Finished goods"><span class="number">{{ row.finished }} {{ row.unit }}</span></td>
+              <td data-label="WIP to finish"><div>{% for part in row.wip %}<div><span class="number">{{ part.quantity }} {{ row.unit }}</span><div class="help">{{ part.stage }}</div></div>{% empty %}None{% endfor %}</div></td>
+              <td data-label="New to make"><span class="number">{{ row.new }} {{ row.unit }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <h2>5. Where the demand comes from</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Material</th>
+            <th scope="col">Order</th>
+            <th scope="col">Product variant</th>
+            <th scope="col">Gross demand</th>
+            <th scope="col">Net demand</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in materials %}
+            {% for demand in row.demands %}
+              <tr>
+                <td data-label="Material"><div>{{ row.material.name }}<div class="help">{{ row.material.item_code }}</div></div></td>
+                <td data-label="Order"><div>{{ demand.order.customer_name }}<div class="help">Order {{ demand.order.pk }}</div></div></td>
+                <td data-label="Product variant">{{ demand.order.product.display_name }}</td>
+                <td data-label="Gross demand"><span class="number">{{ demand.gross }} {{ row.material.unit }}</span></td>
+                <td data-label="Net demand"><span class="number">{{ demand.net }} {{ row.material.unit }}</span></td>
+              </tr>
+            {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </section>
+{% endblock %}

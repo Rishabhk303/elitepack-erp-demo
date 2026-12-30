@@ -41,6 +41,7 @@ The site is at http://localhost:8000. If a page 404s or errors after an edit, re
 - `portal/models.py`: all models.
 - `portal/inventory.py`: every stock rule. **Change stock only through `post()`, `receive()` and `record_production()`.** They lock rows and refuse negative balances.
 - `portal/views.py`: home, orders, products, materials, BOMs. `portal/inventory_views.py`: stock, receipts, vendors.
+- `portal/mrp.py`: planning rules, read-only. `portal/mrp_views.py`: the MRP page. Choices are kept in the page address; plans are never saved.
 - `portal/forms.py`: all forms. `config/urls.py`: all routes.
 - `templates/portal/`: pages. `item_form.html` is the material form, `stock_form.html` is shared by the stock and vendor forms, and `_sample_notice.html` is the sample-data banner.
 
@@ -50,7 +51,7 @@ The site is at http://localhost:8000. If a page 404s or errors after an edit, re
 - Paper is stocked in kg to match the BOMs. The only conversion is rolls to kg on receipts.
 - `BOMLine.production_step` says when a material is used. `inventory.steps_between()` gives the steps between two stages, which tells you what a WIP bag still needs. BOMs made by `load_demo_items` have no steps set.
 - A material's unit locks once a BOM or stock uses it. A product's unit locks once it has stock.
-- `Order.product_name` is typed text, not linked to `Product`. `Order` counts "pieces" where `Product` uses "pcs", and has units such as boxes with no conversion to pieces.
+- `Order.product_name` is typed text. `Order.product` is an optional link that the user sets; never match old orders automatically. `Order` counts "pieces" where `Product` uses "pcs", and has units such as boxes with no conversion to pieces.
 - On phones, tables become cards using each cell's `data-label`. Wrap mixed content in a cell in one `<div>`.
 - `compose.yaml` and `settings.py` allow the LAN address 10.81.0.70. The user added it, so leave it. There is no sign-in, so anyone who can reach that address can change data.
 - `portal/tests.py` has not been run since the Phase 1 changes.

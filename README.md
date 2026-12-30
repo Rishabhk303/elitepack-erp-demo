@@ -98,7 +98,7 @@ Run `load_demo_catalog` first if the catalog products are not there yet. The com
 
 Quantities are for **one bag**: paper in kilograms, ink and glue in grams, handles in pieces (2 for each carry bag).
 
-To view or change a BOM, open **BOMs** and choose **View** or **Edit** beside the variant. Each line also records the production step where the material is used: cutting and forming, printing, gluing and finishing, or attaching handles. A later MRP phase needs this to work out what half-finished bags still require.
+To view or change a BOM, open **BOMs** and choose **View** or **Edit** beside the variant. Each line also records the production step where the material is used: cutting and forming, printing, gluing and finishing, or attaching handles. Material planning (MRP) uses this to work out what half-finished bags still require.
 
 A "Sample" label shows wherever a material or BOM is marked as illustrative. Untick the box on its edit page if you replace the values with your own.
 
@@ -152,6 +152,36 @@ The portal checks that:
 - a product is not used as its own material (a material with the same item code or name is refused);
 - a material's unit cannot be changed once a BOM uses it or it has stock history.
 
+## Try material planning (MRP)
+
+MRP works out which raw materials the confirmed orders need, and what is short.
+
+**First, get an order ready**
+
+1. Open **Orders** and choose **Edit** beside an order, or enter a new one.
+2. Choose a **Product variant**. The typed product name stays as it is.
+3. Make the order's unit match the unit in brackets beside the variant. The sample products are all counted in pieces.
+4. Set the status to **Confirmed** and choose **Save order**.
+
+**Then plan it**
+
+1. Open **MRP** (<http://localhost:8000/mrp/>).
+2. Tick the orders to plan, and the half-finished bags (WIP) to count. Everything starts ticked.
+3. Choose **Calculate plan**. Change the ticks and choose **Calculate again** to compare.
+
+**How it is calculated**
+
+- Each order uses finished goods of exactly the same variant first, then ticked WIP (most advanced stage first), then new bags. Orders with the earliest due date get stock first, and no stock is used twice.
+- New bags need every material in the BOM. WIP needs only the materials for its remaining steps.
+- **Gross demand** is for the full order quantities. **Net demand** is what is left after finished goods and WIP.
+- Shortage = net demand - available raw material. The suggested purchase is the shortage, rounded up for items bought whole, such as pieces. It does not allow for waste, minimum orders or full rolls.
+- WIP is shown for information only if its BOM has a material with no production step.
+- Confirmed orders with no linked product, no BOM or a different unit are listed with the reason. Units are never converted.
+
+Plans are not saved. They do not reserve or change stock, and they do not create purchase orders.
+
+> **Illustrative sample data.** Plans use the invented sample BOMs and stock, so the results are not real factory requirements or purchase advice.
+
 ## Run the automated checks (optional)
 
 While the app is running, open a second PowerShell window in this folder and run:
@@ -174,6 +204,6 @@ The PostgreSQL demo data is kept in a Docker volume. To stop the app and remove 
 
 ## Current scope
 
-The portal has a welcome page, manual order entry (one product per order), an order list, products, materials, one BOM per product, vendors, receipts and inventory. Products and materials can be edited and archived/restored; BOMs can be edited. Saved orders cannot yet be edited or deleted in the portal. Customer reference, specifications, artwork reference and notes are saved with an order but not shown in the list.
+The portal has a welcome page, manual order entry (one product per order), an order list, products, materials, one BOM per product, vendors, receipts, inventory and material planning (MRP). Products and materials can be edited and archived/restored; BOMs and orders can be edited. Orders cannot be deleted in the portal. Customer reference, specifications, artwork reference and notes are saved with an order but not shown in the list.
 
-Orders still use a typed product name and are not linked to the Products list. The portal does not include MRP, purchase orders, dispatch, sign-in, accounting, GST or n8n. There is no sign-in, so use it only on your own computer and only with made-up orders. The database credentials and Django secret key are for local demo use only.
+Orders keep a typed product name and can also be linked to a product variant. Older orders are not linked automatically. The portal does not include purchase orders, dispatch, sign-in, accounting, GST or n8n. There is no sign-in, so use it only on your own computer and only with made-up orders. The database credentials and Django secret key are for local demo use only.

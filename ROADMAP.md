@@ -5,7 +5,7 @@
 | Orders, products, materials, BOMs, prices, archive/restore | Done |
 | 1. Product specifications and sample BOMs (migration `0004`) | Done |
 | 2. Vendors and inventory (migration `0005`) | Done |
-| 3. MRP | **Next** |
+| 3. MRP (migration `0006`) | Built, waiting for the user's review |
 | 4. Home page summary and navigation | After Phase 3 is reviewed |
 
 State on 30 December 2026: Phase 2 and its sample stock are live in the local database. It holds 12 products, 11 materials, 12 BOMs and one Draft order (customer "a", product "af", 11 boxes).

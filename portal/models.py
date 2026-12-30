@@ -28,6 +28,15 @@ class Order(models.Model):
     date_received = models.DateField(default=timezone.localdate)
     due_date = models.DateField()
     product_name = models.CharField(max_length=200)
+    # Older orders have only the typed name. Material planning needs this link.
+    product = models.ForeignKey(
+        "Product",
+        verbose_name="product variant",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
     quantity = models.DecimalField(max_digits=12, decimal_places=2)
     unit = models.CharField(max_length=20, choices=Unit, default=Unit.PIECES)
     specifications = models.TextField("product specifications")

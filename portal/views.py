@@ -13,19 +13,30 @@ def home(request):
 
 
 def order_list(request):
-    return render(request, "portal/order_list.html", {"orders": Order.objects.all()})
+    orders = Order.objects.select_related("product")
+    return render(request, "portal/order_list.html", {"orders": orders})
 
 
 def order_create(request):
-    form = OrderForm(request.POST or None)
+    return _order_form(request)
+
+
+def order_edit(request, order_id):
+    return _order_form(request, get_object_or_404(Order, pk=order_id))
+
+
+def _order_form(request, order=None):
+    form = OrderForm(request.POST or None, instance=order)
     if request.method == "POST" and form.is_valid():
-        order = form.save()
+        saved = form.save()
         messages.success(
             request,
-            f"Order for {order.customer_name} saved as {order.get_status_display()}.",
+            f"Order for {saved.customer_name} saved as {saved.get_status_display()}.",
         )
         return redirect("order_list")
-    return render(request, "portal/order_form.html", {"form": form})
+    return render(
+        request, "portal/order_form.html", {"form": form, "editing": order is not None}
+    )
 
 
 def product_list(request):

@@ -18,7 +18,34 @@ from .models import (
 )
 
 
+class ProductChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, product):
+        return f"{product.item_code} - {product.display_name}"
+
+
+class OrderProductField(ProductChoiceField):
+    def label_from_instance(self, product):
+        archived = "" if product.is_active else " (archived)"
+        return f"{super().label_from_instance(product)} [{product.get_unit_display()}]{archived}"
+
+
 class OrderForm(forms.ModelForm):
+    product = OrderProductField(
+        queryset=Product.objects.none(),
+        required=False,
+        empty_label="Not linked",
+        label="Product variant",
+        help_text="Needed for material planning (MRP). The unit in brackets must match "
+        "the order’s unit, because units are not converted.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Offer active products, plus an archived one this order already uses.
+        self.fields["product"].queryset = Product.objects.filter(
+            Q(is_active=True) | Q(pk=self.instance.product_id)
+        )
+
     class Meta:
         model = Order
         fields = [
@@ -27,6 +54,7 @@ class OrderForm(forms.ModelForm):
             "date_received",
             "due_date",
             "product_name",
+            "product",
             "quantity",
             "unit",
             "specifications",
@@ -339,11 +367,6 @@ class MovementForm(forms.Form):
                 )
             ]
         )
-
-
-class ProductChoiceField(forms.ModelChoiceField):
-    def label_from_instance(self, product):
-        return f"{product.item_code} - {product.display_name}"
 
 
 class ProductionForm(forms.Form):

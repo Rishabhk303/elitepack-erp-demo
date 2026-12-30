@@ -1,10 +1,10 @@
 {% extends "portal/base.html" %}
 
-{% block title %}New order{% endblock %}
+{% block title %}{% if editing %}Edit order{% else %}New order{% endif %}{% endblock %}
 
 {% block content %}
   <section class="card">
-    <h1>New order</h1>
+    <h1>{% if editing %}Edit order{% else %}New order{% endif %}</h1>
     <p>Enter one product per order. Fill in every box unless it is marked optional.</p>
 
     {% if form.errors %}
@@ -26,6 +26,7 @@
       <h2>Product</h2>
       <div class="fields">
         {% include "portal/_field.html" with field=form.product_name wide=True %}
+        {% include "portal/_field.html" with field=form.product wide=True %}
         {% include "portal/_field.html" with field=form.quantity %}
         {% include "portal/_field.html" with field=form.unit %}
         {% include "portal/_field.html" with field=form.specifications wide=True %}

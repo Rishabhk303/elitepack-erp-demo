@@ -19,16 +19,18 @@
             <th scope="col">Quantity</th>
             <th scope="col">Due date</th>
             <th scope="col">Status</th>
+            <th scope="col">Action</th>
           </tr>
         </thead>
         <tbody>
           {% for order in orders %}
             <tr>
               <td data-label="Customer"><strong>{{ order.customer_name }}</strong></td>
-              <td data-label="Product">{{ order.product_name }}</td>
+              <td data-label="Product"><div>{{ order.product_name }}<div class="help">{% if order.product %}{{ order.product.item_code }} - {{ order.product.display_name }}{% else %}No linked product{% endif %}</div></div></td>
               <td data-label="Quantity">{{ order.quantity_display }}</td>
               <td data-label="Due date">{{ order.due_date|date:"j M Y" }}</td>
               <td data-label="Status"><span class="status {{ order.status }}">{{ order.get_status_display }}</span></td>
+              <td data-label="Action"><a href="{% url 'order_edit' order.pk %}" aria-label="Edit order for {{ order.customer_name }}">Edit</a></td>
             </tr>
           {% endfor %}
         </tbody>

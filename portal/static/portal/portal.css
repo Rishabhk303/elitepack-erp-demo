@@ -61,6 +61,8 @@ td a, p a { color: #1769aa; font-weight: 600; }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #fdf0d5; color: #7a4b00; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .check { display: flex; gap: 10px; align-items: flex-start; margin: 20px 0 0; font-weight: 400; line-height: 1.4; }
 .check input { flex: none; width: 20px; min-height: 20px; margin: 0; }
+.tick { width: 20px; min-height: 20px; margin: 0; }
+.button:disabled { opacity: .5; cursor: not-allowed; }
 [hidden] { display: none !important; }
 
 .number { white-space: nowrap; font-weight: 600; }
