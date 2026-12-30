@@ -56,6 +56,18 @@ def reasons_not_plannable(order):
     return reasons
 
 
+def sort_confirmed_orders():
+    """Split confirmed orders into those that can be planned and [(order, reasons), ...]."""
+    plannable, unplannable = [], []
+    for order in confirmed_orders():
+        reasons = reasons_not_plannable(order)
+        if reasons:
+            unplannable.append((order, reasons))
+        else:
+            plannable.append(order)
+    return plannable, unplannable
+
+
 @dataclass
 class WIPItem:
     """Half-finished stock of one product at one stage."""

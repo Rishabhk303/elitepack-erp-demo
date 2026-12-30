@@ -4,12 +4,69 @@ from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from . import inventory, mrp
 from .forms import BOMForm, BOMLineFormSet, MaterialForm, OrderForm, ProductForm
-from .models import BillOfMaterials, BOMLine, Material, Order, Product
+from .models import (
+    BillOfMaterials,
+    BOMLine,
+    Material,
+    Order,
+    Product,
+    WIPStage,
+    format_quantity,
+)
 
 
 def home(request):
-    return render(request, "portal/home.html")
+    stock = inventory.stock_by_category()
+    plannable, unplannable = mrp.sort_confirmed_orders()
+
+    # The same plan the MRP page gives with every order and all WIP ticked.
+    wip_items = mrp.wip_in_stock(stock)
+    for item in wip_items:
+        item.included = not item.problem
+    _, material_plans = mrp.build_plan(plannable, stock, wip_items)
+
+    # Totals are kept apart by unit, because units are never converted.
+    wip_totals = {stage: {} for stage in WIPStage.values}
+    for item in wip_items:
+        totals, unit = wip_totals[item.stock_item.stage], item.stock_item.item.unit
+        totals[unit] = totals.get(unit, 0) + item.balance
+
+    return render(
+        request,
+        "portal/home.html",
+        {
+            "shortages": [
+                {
+                    "material": plan.material,
+                    "quantity": f"{format_quantity(plan.shortage)} {plan.material.unit}",
+                }
+                for plan in material_plans
+                if plan.shortage
+            ],
+            "wip": [
+                {
+                    "stage": WIPStage(stage).label,
+                    "quantities": [
+                        f"{format_quantity(total)} {unit}" for unit, total in totals.items()
+                    ],
+                }
+                for stage, totals in wip_totals.items()
+            ],
+            "finished": [
+                {
+                    "stock_item": stock_item,
+                    "quantity": f"{format_quantity(balance)} {stock_item.item.unit}",
+                }
+                for stock_item, balance in stock[inventory.Category.FINISHED]
+                if balance
+            ],
+            "plannable": plannable,
+            "unplannable": unplannable,
+            "drafts": Order.objects.filter(status=Order.Status.DRAFT),
+        },
+    )
 
 
 def order_list(request):

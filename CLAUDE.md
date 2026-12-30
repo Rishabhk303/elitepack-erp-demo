@@ -42,6 +42,7 @@ The site is at http://localhost:8000. If a page 404s or errors after an edit, re
 - `portal/inventory.py`: every stock rule. **Change stock only through `post()`, `receive()` and `record_production()`.** They lock rows and refuse negative balances.
 - `portal/views.py`: home, orders, products, materials, BOMs. `portal/inventory_views.py`: stock, receipts, vendors.
 - `portal/mrp.py`: planning rules, read-only. `portal/mrp_views.py`: the MRP page. Choices are kept in the page address; plans are never saved.
+- The home page cards reuse `mrp.py`, so they match the MRP page with everything ticked. `base.html` highlights the menu item by URL name: add new pages to its rules.
 - `portal/forms.py`: all forms. `config/urls.py`: all routes.
 - `templates/portal/`: pages. `item_form.html` is the material form, `stock_form.html` is shared by the stock and vendor forms, and `_sample_notice.html` is the sample-data banner.
 

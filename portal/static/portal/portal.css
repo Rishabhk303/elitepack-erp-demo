@@ -2,9 +2,11 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: #f4f6f8; color: #182230; }
 
-header { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; padding: 22px 7vw; background: #123b69; color: white; }
-nav { display: flex; flex-wrap: wrap; gap: 10px 22px; }
-nav a { color: white; }
+header { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between; padding: 22px 7vw; background: #123b69; color: white; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav a { padding: 6px 10px; border-radius: 6px; color: white; text-decoration: none; }
+nav a:hover { background: #ffffff26; text-decoration: underline; }
+nav a[aria-current] { background: white; color: #123b69; font-weight: 600; }
 
 main { max-width: 1000px; margin: 40px auto; padding: 0 24px; }
 .card { background: white; padding: 32px; border-radius: 14px; box-shadow: 0 8px 30px #15253b12; }
@@ -70,11 +72,20 @@ td a, p a { color: #1769aa; font-weight: 600; }
 .number.in { color: #14532d; }
 .balance { margin: 8px 0; font-size: 28px; font-weight: 700; }
 
+/* Home page cards */
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
+.panel { min-width: 0; padding: 20px; border: 1px solid #dde3ea; border-radius: 10px; }
+.panel h2 { margin: 0; }
+.panel p { margin: 12px 0 0; }
+.figures { margin: 0; padding: 0; list-style: none; }
+.figures li { display: flex; gap: 16px; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #dde3ea; line-height: 1.4; }
+.figures .help { display: block; margin-top: 2px; }
+
 /* On phones, stack the form and show each order as its own block. */
 @media (max-width: 680px) {
   main { margin: 20px auto; padding: 0 12px; }
   .card { padding: 22px 18px; }
-  .fields, .bom-line { grid-template-columns: 1fr; }
+  .fields, .bom-line, .summary { grid-template-columns: 1fr; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table, tbody, tr, td { display: block; }
   tr { margin-bottom: 14px; padding: 8px 14px; border: 1px solid #dde3ea; border-radius: 10px; }

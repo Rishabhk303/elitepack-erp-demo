@@ -10,14 +10,17 @@
     <header>
       <div><strong>ELITE PACK</strong> &nbsp; · &nbsp; Internal order portal</div>
       <nav aria-label="Main">
-        <a href="{% url 'home' %}">Home</a>
-        <a href="{% url 'order_list' %}">Orders</a>
-        <a href="{% url 'order_create' %}">New order</a>
-        <a href="{% url 'product_list' %}">Products</a>
-        <a href="{% url 'material_list' %}">Materials</a>
-        <a href="{% url 'bom_list' %}">BOMs</a>
-        <a href="{% url 'inventory' %}">Inventory</a>
-        <a href="{% url 'mrp' %}">MRP</a>
+        {# The section you are in is highlighted. Stock, receipt and vendor pages belong to Inventory. #}
+        {% with page=request.resolver_match.url_name|default:"" %}
+        <a href="{% url 'home' %}"{% if page == "home" %} aria-current="true"{% endif %}>Home</a>
+        <a href="{% url 'order_list' %}"{% if page == "order_list" or page == "order_edit" %} aria-current="true"{% endif %}>Orders</a>
+        <a href="{% url 'order_create' %}"{% if page == "order_create" %} aria-current="true"{% endif %}>New order</a>
+        <a href="{% url 'product_list' %}"{% if "product_" in page %} aria-current="true"{% endif %}>Products</a>
+        <a href="{% url 'material_list' %}"{% if "material_" in page %} aria-current="true"{% endif %}>Materials</a>
+        <a href="{% url 'bom_list' %}"{% if "bom_" in page %} aria-current="true"{% endif %}>BOMs</a>
+        <a href="{% url 'inventory' %}"{% if page == "inventory" or page == "stock_item" or "movement_" in page or "production_" in page or "receipt_" in page or "vendor_" in page %} aria-current="true"{% endif %}>Inventory</a>
+        <a href="{% url 'mrp' %}"{% if page == "mrp" %} aria-current="true"{% endif %}>MRP</a>
+        {% endwith %}
       </nav>
     </header>
     <main>

@@ -16,6 +16,21 @@ A local starter project for an internal packaging order portal. It uses Django f
 
 The first run downloads the Python and PostgreSQL images and can take a few minutes. Django applies any new database migrations each time the web service starts, so the orders table is created for you.
 
+## The home page
+
+<http://localhost:8000> shows four cards, worked out fresh each time the page opens:
+
+| Card | What it shows |
+| --- | --- |
+| Orders that need planning | Confirmed orders ready to plan, confirmed orders that cannot be planned yet, and drafts |
+| Raw-material shortages | What is short if every order that is ready to plan is made, after using finished goods and WIP |
+| Work in progress (WIP) by stage | Half-finished bags at each stage, for all products together |
+| Finished goods | Completed bags in stock, by product variant |
+
+Shortages use the same rules as the MRP page with everything ticked. A planned order stays in the count, because plans are not saved. The figures include illustrative sample stock and BOMs.
+
+The menu at the top highlights the section you are in. Receipts, vendors and stock changes are part of **Inventory**.
+
 ## Try order entry
 
 1. Open <http://localhost:8000> and choose **Enter a new order** (or go straight to <http://localhost:8000/orders/new/>).
@@ -204,6 +219,6 @@ The PostgreSQL demo data is kept in a Docker volume. To stop the app and remove 
 
 ## Current scope
 
-The portal has a welcome page, manual order entry (one product per order), an order list, products, materials, one BOM per product, vendors, receipts, inventory and material planning (MRP). Products and materials can be edited and archived/restored; BOMs and orders can be edited. Orders cannot be deleted in the portal. Customer reference, specifications, artwork reference and notes are saved with an order but not shown in the list.
+The portal has a home page summary, manual order entry (one product per order), an order list, products, materials, one BOM per product, vendors, receipts, inventory and material planning (MRP). Products and materials can be edited and archived/restored; BOMs and orders can be edited. Orders cannot be deleted in the portal. Customer reference, specifications, artwork reference and notes are saved with an order but not shown in the list.
 
 Orders keep a typed product name and can also be linked to a product variant. Older orders are not linked automatically. The portal does not include purchase orders, dispatch, sign-in, accounting, GST or n8n. There is no sign-in, so use it only on your own computer and only with made-up orders. The database credentials and Django secret key are for local demo use only.

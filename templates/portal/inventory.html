@@ -18,11 +18,11 @@
     <h2>Raw materials</h2>
     {% include "portal/_balances.html" with rows=raw empty="No materials yet." %}
 
-    <h2>Work in progress (WIP)</h2>
+    <h2 id="wip">Work in progress (WIP)</h2>
     <p>Half-finished bags. These are not ready to sell.</p>
     {% include "portal/_balances.html" with rows=wip empty="No half-finished bags in stock." %}
 
-    <h2>Finished goods</h2>
+    <h2 id="finished">Finished goods</h2>
     {% include "portal/_balances.html" with rows=finished empty="No products yet." %}
 
     <h2>Recent movements</h2>

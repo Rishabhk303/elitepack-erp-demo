@@ -1,14 +1,72 @@
 {% extends "portal/base.html" %}
 
+{% block title %}Home{% endblock %}
+
 {% block content %}
   <section class="card">
-    <div class="tag">Orders and product recipes</div>
     <h1>Packaging Order Portal</h1>
-    <p>Enter customer orders, and record which materials go into each finished product.</p>
+    <p>What needs attention now, and what is in stock.</p>
     <div class="actions">
       <a class="button" href="{% url 'order_create' %}">Enter a new order</a>
       <a class="button secondary" href="{% url 'order_list' %}">View orders</a>
     </div>
+    {% include "portal/_sample_notice.html" with text="Stock and BOM figures include made-up demo quantities, not real factory figures." %}
+
+    <div class="summary">
+      <section class="panel">
+        <h2>Orders that need planning</h2>
+        <ul class="figures">
+          <li><span>Confirmed, ready to plan</span> <span class="number">{{ plannable|length }}</span></li>
+          <li><span>Confirmed, but cannot be planned yet</span> <span class="number{% if unplannable %} out{% endif %}">{{ unplannable|length }}</span></li>
+          <li><span>Draft, waiting to be confirmed</span> <span class="number">{{ drafts|length }}</span></li>
+        </ul>
+        {% if unplannable %}<p>MRP shows why an order cannot be planned.</p>{% endif %}
+        <p>{% if plannable or unplannable %}<a href="{% url 'mrp' %}">Open MRP</a>{% else %}<a href="{% url 'order_list' %}">Open orders</a>{% endif %}</p>
+      </section>
+
+      <section class="panel">
+        <h2>Raw-material shortages</h2>
+        {% if shortages %}
+          <ul class="figures">
+            {% for row in shortages %}
+              <li><span>{{ row.material.name }}<span class="help">{{ row.material.item_code }}</span></span> <span class="number out">{{ row.quantity }} short</span></li>
+            {% endfor %}
+          </ul>
+          <p>For every order that is ready to plan, after using finished goods and WIP.</p>
+          <p><a href="{% url 'mrp' %}">Open MRP</a></p>
+        {% elif plannable %}
+          <p>None. There is enough raw material for every order that is ready to plan.</p>
+          <p><a href="{% url 'mrp' %}">Open MRP</a></p>
+        {% else %}
+          <p>Nothing to work out yet. Shortages appear here once a confirmed order is ready to plan.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <h2>Work in progress (WIP) by stage</h2>
+        <ul class="figures">
+          {% for row in wip %}
+            <li><span>{{ row.stage }}</span> <span class="number">{{ row.quantities|join:", "|default:"None" }}</span></li>
+          {% endfor %}
+        </ul>
+        <p><a href="{% url 'inventory' %}#wip">See WIP by product</a></p>
+      </section>
+
+      <section class="panel">
+        <h2>Finished goods</h2>
+        {% if finished %}
+          <ul class="figures">
+            {% for row in finished %}
+              <li><span>{{ row.stock_item.name }}<span class="help">{{ row.stock_item.item.item_code }}</span></span> <span class="number">{{ row.quantity }}</span></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>No finished goods in stock.</p>
+        {% endif %}
+        <p><a href="{% url 'inventory' %}#finished">See all finished goods</a></p>
+      </section>
+    </div>
+
     <h2>Products and materials</h2>
     <p>Add your products and raw materials first. Then create a bill of materials (BOM): the list of materials needed to make one unit of a product.</p>
     <div class="actions">
@@ -16,17 +74,13 @@
       <a class="button secondary" href="{% url 'material_list' %}">Materials</a>
       <a class="button secondary" href="{% url 'bom_list' %}">BOMs</a>
     </div>
-    <h2>Stock</h2>
-    <p>See raw materials, half-finished bags and finished goods, and record deliveries and production.</p>
+    <h2>Stock and planning</h2>
+    <p>Record deliveries and production, and see which raw materials the confirmed orders need.</p>
     <div class="actions">
       <a class="button secondary" href="{% url 'inventory' %}">Inventory</a>
       <a class="button secondary" href="{% url 'receipt_list' %}">Receipts</a>
       <a class="button secondary" href="{% url 'vendor_list' %}">Vendors</a>
-    </div>
-    <h2>Material planning (MRP)</h2>
-    <p>See which raw materials the confirmed orders need, and what is short.</p>
-    <div class="actions">
-      <a class="button secondary" href="{% url 'mrp' %}">Plan materials</a>
+      <a class="button secondary" href="{% url 'mrp' %}">Plan materials (MRP)</a>
     </div>
     <div class="next"><strong>Not included yet:</strong> purchase orders and dispatch.</div>
   </section>

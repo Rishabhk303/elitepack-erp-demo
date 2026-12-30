@@ -12,15 +12,13 @@ def mrp_plan(request):
     chosen_orders = set(request.GET.getlist("order"))
     chosen_wip = set(request.GET.getlist("wip"))
 
-    plannable, unplannable = [], []
-    for order in mrp.confirmed_orders():
-        reasons = mrp.reasons_not_plannable(order)
-        if reasons:
-            unplannable.append({"order": order, "reasons": reasons})
-        else:
-            # Everything starts ticked until the user has made a choice.
-            selected = not calculated or str(order.pk) in chosen_orders
-            plannable.append({"order": order, "selected": selected})
+    can_plan, cannot_plan = mrp.sort_confirmed_orders()
+    # Everything starts ticked until the user has made a choice.
+    plannable = [
+        {"order": order, "selected": not calculated or str(order.pk) in chosen_orders}
+        for order in can_plan
+    ]
+    unplannable = [{"order": order, "reasons": reasons} for order, reasons in cannot_plan]
 
     stock = inventory.stock_by_category()
     wip_items = mrp.wip_in_stock(stock)
